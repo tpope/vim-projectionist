@@ -96,11 +96,15 @@ function! s:Detect(...) abort
   endif
   let previous = ""
   while root !=# previous && root !~# '^\.\=$\|^[\/][\/][^\/]*$'
-    if s:nscall(ns, 'filereadable', root . '/.projections.json')
+    let projections_file = root . '/.projections.json'
+    if s:nscall(ns, 'filereadable', projections_file)
       try
-        let value = projectionist#json_parse(projectionist#readfile(root . '/.projections.json'))
+        let value = projectionist#json_parse(projectionist#readfile(projections_file))
         call projectionist#append(root, value)
       catch /^invalid JSON:/
+        echohl WarningMsg
+        echomsg 'Projectionist: Invalid JSON in ' . strtrans(projections_file)
+        echohl None
       endtry
     endif
     for [key, value] in items(g:projectionist_heuristics)
